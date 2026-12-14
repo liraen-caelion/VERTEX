@@ -1,7 +1,7 @@
 package model;
-
 import java.util.Date;
-public class Prenda {
+
+public abstract class Prenda implements Icalculable {
     protected String codigoIdentificador;
     protected String nombrePrenda;
     protected String marca;
@@ -102,4 +102,6 @@ public class Prenda {
                 ", Estado=" + Estado +
                 '}';
     }
+
+    public abstract String getTipo ();
 }
