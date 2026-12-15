@@ -1,4 +1,4 @@
-package java;
+package controller;
 
 import cl.duoc.vertex.exception.ReglaNegocioException;
 import cl.duoc.vertex.model.Chaqueta;
