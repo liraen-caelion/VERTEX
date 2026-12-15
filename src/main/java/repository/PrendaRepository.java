@@ -1,110 +1,98 @@
-package cl.duoc.vertex.repository;
+                rs.getString("proveedor_empresa")
+        );
 
-import cl.duoc.vertex.exception.ReglaNegocioException;
-import cl.duoc.vertex.model.Prenda;
-import cl.duoc.vertex.model.enums.Estado;
+        String tipo = rs.getString("tipo");
+        Prenda p;
 
-import java.util.ArrayList;
-import java.util.List;
+        if (tipo.equals(Polera.TIPO)) {
+            p = new Polera(nombre, marca, color, talla, precioBase, fecha.toLocalDate(), estado,
+                    proveedor, rs.getString("manga"), rs.getString("material"));
+        } else if (tipo.equals(Pantalon.TIPO)) {
+            p = new Pantalon(nombre, marca, color, talla, precioBase, fecha.toLocalDate(), estado,
+                    proveedor, rs.getString("corte"), rs.getString("cintura"));
+        } else if (tipo.equals(ShortPrenda.TIPO)) {
+            p = new ShortPrenda(nombre, marca, color, talla, precioBase, fecha.toLocalDate(), estado,
+                    proveedor, rs.getString("corte"), rs.getString("largo"));
+        } else if (tipo.equals(Poleron.TIPO)) {
+            p = new Poleron(nombre, marca, color, talla, precioBase, fecha.toLocalDate(), estado,
+                    proveedor, rs.getString("diseno"), rs.getString("bolsillo"));
+        } else if (tipo.equals(Chaqueta.TIPO)) {
+            p = new Chaqueta(nombre, marca, color, talla, precioBase, fecha.toLocalDate(), estado,
+                    proveedor, rs.getString("cierre"), rs.getBoolean("impermeable"));
+        } else {
+            throw new SQLException("Tipo de prenda no reconocido: " + tipo);
+        }
 
-public class PrendaRepository {
-    public static final int MAX_PRENDAS_POR_PROVEEDOR = 10;
-    public static final int CAPACIDAD_POR_TIPO = 20;
-    private static final int MAX_CODIGO = 9999;
-
-    private static final List<Prenda> PRENDAS = new ArrayList<>();
-    private static int ultimoNumero = 0;
-
-    public static void reiniciar() {
-        PRENDAS.clear();
-        ultimoNumero = 0;
+        p.asignarCodigo(codigo);
+        return p;
     }
 
-    public List<Prenda> obtenerPrendas() {
-        return List.copyOf(PRENDAS);
-    }
+    private String generarCodigo() throws SQLException {
+        String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING(codigo,5) AS UNSIGNED)),0) + 1 AS siguiente FROM prenda";
+        PreparedStatement ps = coneLocal.prepareStatement(sql);
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        int siguiente = rs.getInt("siguiente");
 
-    public Prenda obtenerPrenda(String codigo) {
-        int indice = indiceDe(codigo);
-        return indice < 0 ? null : PRENDAS.get(indice);
-    }
-
-    public boolean agregarPrenda(Prenda prenda) {
-        if (ultimoNumero >= MAX_CODIGO) {
+        if (siguiente > MAX_CODIGO) {
             throw new ReglaNegocioException("Se agotaron los códigos disponibles (ROP-9999)");
         }
-        validarReglas(prenda, null);
-        ultimoNumero++;
-        prenda.asignarCodigo(String.format("ROP-%04d", ultimoNumero));
-        return PRENDAS.add(prenda);
+        return String.format("ROP-%04d", siguiente);
     }
 
-    public boolean modificarPrenda(Prenda prenda) {
-        int indice = indiceDe(prenda.getCodigo());
-        if (indice < 0) {
-            return false;
-        }
-        validarReglas(prenda, prenda.getCodigo());
-        PRENDAS.set(indice, prenda);
-        return true;
-    }
-
-    public boolean eliminarPrenda(String codigo) {
-        return PRENDAS.removeIf(p -> p.getCodigo().equals(codigo));
-    }
-
-    public int contarActivasPorTipo(String tipo) {
-        return contarActivasPorTipo(tipo, null);
-    }
-
-    public int contarPorProveedor(String rut) {
-        return contarPorProveedor(rut, null);
-    }
-
-    private int contarActivasPorTipo(String tipo, String codigoExcluido) {
-        int cantidad = 0;
-        for (Prenda p : PRENDAS) {
-            if (p.getTipo().equals(tipo) && p.getEstado() != Estado.ultimo()
-                    && !p.getCodigo().equals(codigoExcluido)) {
-                cantidad++;
-            }
-        }
-        return cantidad;
-    }
-
-    private int contarPorProveedor(String rut, String codigoExcluido) {
-        int cantidad = 0;
-        for (Prenda p : PRENDAS) {
-            if (p.getProveedor().getRut().equals(rut) && !p.getCodigo().equals(codigoExcluido)) {
-                cantidad++;
-            }
-        }
-        return cantidad;
-    }
-
-    private int indiceDe(String codigo) {
-        if (codigo == null) {
-            return -1;
-        }
-        for (int i = 0; i < PRENDAS.size(); i++) {
-            if (PRENDAS.get(i).getCodigo().equals(codigo)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private void validarReglas(Prenda prenda, String codigoExcluido) {
-        if (prenda.getEstado() != Estado.ultimo()
-                && contarActivasPorTipo(prenda.getTipo(), codigoExcluido) >= CAPACIDAD_POR_TIPO) {
+    private void validarReglas(Prenda p, String codigoExcluido) throws SQLException {
+        if (p.getEstado() != Estado.ultimo()
+                && contarActivasPorTipo(p.getTipo(), codigoExcluido) >= CAPACIDAD_POR_TIPO) {
             throw new ReglaNegocioException("No se puede guardar: ya hay " + CAPACIDAD_POR_TIPO
-                    + " prendas de tipo " + prenda.getTipo() + " en estado Disponible o Reservado "
+                    + " prendas de tipo " + p.getTipo() + " en estado Disponible o Reservado "
                     + "(capacidad máxima por tipo, sin contar las vendidas)");
         }
-        if (contarPorProveedor(prenda.getProveedor().getRut(), codigoExcluido) >= MAX_PRENDAS_POR_PROVEEDOR) {
+
+        if (contarPorProveedor(p.getProveedor().getRut(), codigoExcluido) >= MAX_PRENDAS_POR_PROVEEDOR) {
             throw new ReglaNegocioException("No se puede guardar: el proveedor "
-                    + prenda.getProveedor().getEmpresa() + " ya tiene " + MAX_PRENDAS_POR_PROVEEDOR
+                    + p.getProveedor().getEmpresa() + " ya tiene " + MAX_PRENDAS_POR_PROVEEDOR
                     + " prendas registradas (máximo permitido por proveedor)");
+        }
+    }
+
+    private int contarActivasPorTipo(String tipo, String codigoExcluido) throws SQLException {
+        String sql = "SELECT COUNT(*) AS cantidad FROM prenda WHERE tipo=? AND estado<>?";
+        if (codigoExcluido != null) {
+            sql += " AND codigo<>?";
+        }
+        PreparedStatement ps = coneLocal.prepareStatement(sql);
+        ps.setString(1, tipo);
+        ps.setString(2, Estado.ultimo().name());
+        if (codigoExcluido != null) {
+            ps.setString(3, codigoExcluido);
+        }
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        return rs.getInt("cantidad");
+    }
+
+    private int contarPorProveedor(String rut, String codigoExcluido) throws SQLException {
+        String sql = "SELECT COUNT(*) AS cantidad FROM prenda WHERE rut_proveedor=?";
+        if (codigoExcluido != null) {
+            sql += " AND codigo<>?";
+        }
+        PreparedStatement ps = coneLocal.prepareStatement(sql);
+        ps.setString(1, rut);
+        if (codigoExcluido != null) {
+            ps.setString(2, codigoExcluido);
+        }
+        ResultSet rs = ps.executeQuery();
+        rs.next();
+        return rs.getInt("cantidad");
+    }
+
+    private void cerrarConexion() {
+        try {
+            if (coneLocal != null && !coneLocal.isClosed()) {
+                coneLocal.close();
+            }
+        } catch (SQLException ex) {
+            System.err.println(ex.getMessage());
         }
     }
 }
