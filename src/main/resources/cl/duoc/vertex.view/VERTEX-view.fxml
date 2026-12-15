@@ -1,0 +1,159 @@
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="750.0" prefWidth="1150.0"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15"
+              style="-fx-background-color: #202B46;">
+            <padding>
+                <Insets top="20" right="25" bottom="20" left="25"/>
+            </padding>
+            <Label text="V"
+                   style="-fx-background-color: #4169E1; -fx-text-fill: white; -fx-font-size: 25px; -fx-font-weight: bold; -fx-padding: 8 14;"/>
+            <VBox spacing="3">
+                <Label text="VERTEX"
+                       style="-fx-text-fill: white; -fx-font-size: 23px; -fx-font-weight: bold;"/>
+                <Label text="SISTEMA DE INVENTARIO"
+                       style="-fx-text-fill: #B8C5DF; -fx-font-size: 10px;"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="GESTIÓN DE PRODUCTOS"
+                   style="-fx-text-fill: white; -fx-font-size: 13px;"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox prefWidth="220" spacing="15" style="-fx-background-color: #F0F3F8;">
+            <padding><Insets top="25" right="15" bottom="20" left="15"/></padding>
+            <Label text="MENÚ" style="-fx-text-fill: #68758D; -fx-font-size: 12px; -fx-font-weight: bold;"/>
+            <Button text="Inventario" maxWidth="Infinity" style="-fx-background-color: #4169E1; -fx-text-fill: white;"/>
+            <Button text="Registrar producto" maxWidth="Infinity"/>
+            <Button text="Proveedores" maxWidth="Infinity"/>
+            <Separator/>
+            <Label text="VERTEX STREETWEAR" style="-fx-text-fill: #68758D; -fx-font-size: 11px;"/>
+        </VBox>
+    </left>
+
+    <center>
+        <ScrollPane fitToWidth="true">
+            <content>
+                <VBox spacing="20" style="-fx-background-color: #F7F8FC;">
+                    <padding><Insets top="25" right="25" bottom="25" left="25"/></padding>
+                    <VBox spacing="5">
+                        <Label text="Panel de inventario" style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #202B46;"/>
+                        <Label text="Administra tus prendas y controla el inventario." style="-fx-text-fill: #68758D;"/>
+                    </VBox>
+
+                    <HBox spacing="15">
+                        <VBox HBox.hgrow="ALWAYS" spacing="8" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                            <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+                            <Label text="TOTAL DE PRODUCTOS"/>
+                            <Label fx:id="labelTotal" text="0" style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #4169E1;"/>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="8" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                            <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+                            <Label text="DISPONIBLES"/>
+                            <Label text="Inventario activo" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #27966B;"/>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="8" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                            <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+                            <Label text="RESERVADAS"/>
+                            <Label text="Pendientes" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #D49B24;"/>
+                        </VBox>
+                        <VBox HBox.hgrow="ALWAYS" spacing="8" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                            <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+                            <Label text="VENDIDAS"/>
+                            <Label text="Finalizadas" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #D9534F;"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="15" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                        <Label text="REGISTRO DE PRODUCTOS" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #202B46;"/>
+                        <GridPane hgap="15" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <Label text="Código" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <Label text="Nombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Marca" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="txtCodigo" promptText="ROP-0001" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="txtNombre" promptText="Nombre" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtMarca" promptText="Marca" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                            <Label text="Color" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <Label text="Talla" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            <Label text="Precio base" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                            <TextField fx:id="txtColor" promptText="Color" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cmbTalla" promptText="Seleccione talla" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            <TextField fx:id="txtPrecioBase" promptText="Precio" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+                            <Label text="Fecha de ingreso" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <Label text="Estado" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                            <Label text="Proveedor" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+                            <DatePicker fx:id="dpFechaIngreso" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cmbEstado" promptText="Estado" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                            <ComboBox fx:id="cmbProveedor" promptText="Proveedor" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+                            <Label text="Tipo de prenda" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="cmbTipoPrenda" promptText="Seleccione tipo" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                        </GridPane>
+                        <Separator/>
+                        <Label text="CARACTERÍSTICAS ESPECÍFICAS" style="-fx-font-weight: bold; -fx-text-fill: #202B46;"/>
+                        <HBox spacing="15">
+                            <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                <Label text="Tipo de manga"/><ComboBox fx:id="cmbTipoManga" promptText="Seleccione" maxWidth="Infinity"/>
+                                <Label text="Material"/><ComboBox fx:id="cmbMaterial" promptText="Seleccione" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                <Label text="Corte"/><ComboBox fx:id="cmbCorte" promptText="Seleccione" maxWidth="Infinity"/>
+                                <Label text="Tiro / Largo"/><ComboBox fx:id="cmbTiroLargo" promptText="Seleccione" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="7" HBox.hgrow="ALWAYS">
+                                <Label text="Diseño"/><ComboBox fx:id="cmbDiseno" promptText="Seleccione" maxWidth="Infinity"/>
+                                <Label text="Bolsillos"/><ComboBox fx:id="cmbBolsillos" promptText="Seleccione" maxWidth="Infinity"/>
+                            </VBox>
+                        </HBox>
+                        <HBox spacing="10">
+                            <Button text="Registrar producto" fx:id="btnRegistrar" style="-fx-background-color: #4169E1; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            <Button text="Modificar producto" fx:id="btnModificar" style="-fx-background-color: #E5A93D; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            <Button text="Eliminar producto" fx:id="btnEliminar" style="-fx-background-color: #D9534F; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            <Button text="Limpiar" fx:id="btnLimpiar"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="15" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E1E6EF; -fx-border-radius: 10;">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                        <Label text="INVENTARIO GENERAL" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #202B46;"/>
+                        <HBox spacing="10">
+                            <TextField fx:id="txtBuscar" promptText="Buscar por código o proveedor..." HBox.hgrow="ALWAYS"/>
+                            <Button text="Buscar" fx:id="btnBuscar"/>
+                            <Button text="Mostrar todos" fx:id="btnMostrarTodos"/>
+                        </HBox>
+                        <TableView fx:id="tablaPrendas" prefHeight="250">
+                            <columns>
+                                <TableColumn fx:id="colCodigo" text="Código" prefWidth="90"/>
+                                <TableColumn fx:id="colNombre" text="Nombre" prefWidth="120"/>
+                                <TableColumn fx:id="colTipo" text="Tipo" prefWidth="90"/>
+                                <TableColumn fx:id="colProveedor" text="Proveedor" prefWidth="120"/>
+                                <TableColumn fx:id="colTalla" text="Talla" prefWidth="60"/>
+                                <TableColumn fx:id="colEstado" text="Estado" prefWidth="100"/>
+                                <TableColumn fx:id="colPrecio" text="Precio final" prefWidth="110"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #202B46;">
+            <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+            <Label fx:id="lblMensaje" text="Sistema VERTEX activo" style="-fx-text-fill: white;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
