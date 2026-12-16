@@ -32,9 +32,9 @@ public class PrendaRepository {
             prenda.asignarCodigo(codigo);
 
             String sql = """
-                         INSERT INTO prenda(codigo, nombre, marca, color, talla, precio_base,
-                                            fecha_ingreso, estado, tipo, rut_proveedor,
-                                            manga, material, corte, cintura, largo,
+                         INSERT INTO prenda(codigo, nombrePrenda, marca, color, talla, precioBase,
+                                            fechaIngreso, estado, tipo, rut,
+                                            tipoManga, tipoMaterial, tipoCorte, tipoCintura, tipoLargo,
                                             diseno, bolsillo, cierre, impermeable)
                          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                          """;
