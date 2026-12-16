@@ -34,8 +34,8 @@ public class PrendaRepository {
             String sql = """
                          INSERT INTO prenda(codigo, nombrePrenda, marca, color, talla, precioBase,
                                             fechaIngreso, estado, tipo, rut,
-                                            tipoManga, tipoMaterial, tipoCorte, tipoCintura, tipoLargo,
-                                            diseno, bolsillo, cierre, impermeable)
+                                            tipoManga, material, tipoCorte, tipoCintura, tipoLargo,
+                                            diseno, tipoBolsillo, impermeable)
                          VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                          """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
