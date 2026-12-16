@@ -1,26 +1,26 @@
-package model;
+package cl.duoc.vertex.model;
 
 import java.util.Date;
 
 public class Poleron extends Prenda {
-    private String disenio;
+    private String tipoDiseno;
     private String tipoBolsillo;
 
     public Poleron() {
     }
 
-    public Poleron(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado, String disenio, String tipoBolsillo) {
+    public Poleron(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado, String tipoDiseno, String tipoBolsillo) {
         super(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase, fechaIngreso, estado);
-        this.disenio = disenio;
+        this.tipoDiseno = tipoDiseno;
         this.tipoBolsillo = tipoBolsillo;
     }
 
-    public String getDisenio() {
-        return disenio;
+    public String getTipoDiseno() {
+        return tipoDiseno;
     }
 
-    public void setDisenio(String disenio) {
-        this.disenio = disenio;
+    public void setTipoDiseno(String tipoDiseno) {
+        this.tipoDiseno = tipoDiseno;
     }
 
     public String getTipoBolsillo() {
@@ -34,16 +34,15 @@ public class Poleron extends Prenda {
     @Override
     public String toString() {
         return "Poleron{" +
-                "disenio='" + disenio + '\'' +
+                "tipoDiseno='" + tipoDiseno + '\'' +
                 ", tipoBolsillo='" + tipoBolsillo + '\'' +
                 '}';
     }
 
     @Override
     public String getTipo() {
-        return "Poleron";
+        return "POLERON";
     }
-
 
     @Override
     public double calculaPrecioVenta() {
