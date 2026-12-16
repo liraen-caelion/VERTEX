@@ -1,4 +1,4 @@
-package model;
+package cl.duoc.vertex.model;
 
 public class Proveedor {
     private String rut;
@@ -50,11 +50,6 @@ public class Proveedor {
 
     @Override
     public String toString() {
-        return "Proveedor{" +
-                "rut='" + rut + '\'' +
-                ", nombreProveedor='" + nombreProveedor + '\'' +
-                ", telefono='" + telefono + '\'' +
-                ", empresa='" + empresa + '\'' +
-                '}';
+        return empresa + " (" + rut + ")";
     }
 }
