@@ -1,5 +1,7 @@
-package model;
+package cl.duoc.vertex.model;
 
-public interface Icalculable {
+public interface IServicio {
     double calculaPrecioVenta();
+    double calcularRecargo();
 }
+
