@@ -1,4 +1,5 @@
-package model;
+package cl.duoc.vertex.model;
+
 import java.util.Date;
 
 public class Polera extends Prenda {
@@ -8,7 +9,7 @@ public class Polera extends Prenda {
     public Polera() {
     }
 
-    public Polera(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado, String tipoManga, String material) {
+    public Polera(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado, String tipoManga, String material) {
         super(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase, fechaIngreso, estado);
         this.tipoManga = tipoManga;
         this.material = material;
