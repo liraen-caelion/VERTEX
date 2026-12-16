@@ -1,15 +1,15 @@
-package model;
+package cl.duoc.vertex.model;
 
 import java.util.Date;
 
-public class Chaqueta extends Prenda{
+public class Chaqueta extends Prenda {
     private String tipoCierre;
     private String caracteristica;
 
     public Chaqueta() {
     }
 
-    public Chaqueta(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado, String tipoCierre, String caracteristica) {
+    public Chaqueta(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado, String tipoCierre, String caracteristica) {
         super(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase, fechaIngreso, estado);
         this.tipoCierre = tipoCierre;
         this.caracteristica = caracteristica;
@@ -49,3 +49,4 @@ public class Chaqueta extends Prenda{
         return precioBase * 1.50;
     }
 }
+
