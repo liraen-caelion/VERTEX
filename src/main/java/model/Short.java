@@ -1,41 +1,41 @@
-package model;
+package cl.duoc.vertex.model;
 
 import java.util.Date;
 
-public class Short extends Prenda {
-    private String tipoShort;
-    private String tipoLargo;
+public class ShortPrenda extends Prenda {
+    private String tipoCorte;
+    private String largo;
 
-    public Short() {
+    public ShortPrenda() {
     }
 
-    public Short(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado, String tipoShort, String tipoLargo) {
+    public ShortPrenda(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado, String tipoCorte, String largo) {
         super(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase, fechaIngreso, estado);
-        this.tipoShort = tipoShort;
-        this.tipoLargo = tipoLargo;
+        this.tipoCorte = tipoCorte;
+        this.largo = largo;
     }
 
-    public String getTipoShort() {
-        return tipoShort;
+    public String getTipoCorte() {
+        return tipoCorte;
     }
 
-    public void setTipoShort(String tipoShort) {
-        this.tipoShort = tipoShort;
+    public void setTipoCorte(String tipoCorte) {
+        this.tipoCorte = tipoCorte;
     }
 
-    public String getTipoLargo() {
-        return tipoLargo;
+    public String getLargo() {
+        return largo;
     }
 
-    public void setTipoLargo(String tipoLargo) {
-        this.tipoLargo = tipoLargo;
+    public void setLargo(String largo) {
+        this.largo = largo;
     }
 
     @Override
     public String toString() {
-        return "Short{" +
-                "tipoShort='" + tipoShort + '\'' +
-                ", tipoLargo='" + tipoLargo + '\'' +
+        return "ShortPrenda{" +
+                "tipoCorte='" + tipoCorte + '\'' +
+                ", largo='" + largo + '\'' +
                 '}';
     }
 
@@ -49,3 +49,4 @@ public class Short extends Prenda {
         return precioBase * 1.35;
     }
 }
+
