@@ -1,7 +1,8 @@
-package model;
+package cl.duoc.vertex.model;
+
 import java.util.Date;
 
-public abstract class Prenda implements Icalculable {
+public abstract class Prenda implements IServicio {
     protected String codigoIdentificador;
     protected String nombrePrenda;
     protected String marca;
@@ -9,12 +10,13 @@ public abstract class Prenda implements Icalculable {
     protected String talla;
     protected Double precioBase;
     protected Date fechaIngreso;
-    protected Boolean Estado;
+    protected String estado;
+    protected Proveedor proveedor;
 
     public Prenda() {
     }
 
-    public Prenda(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado) {
+    public Prenda(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado) {
         this.codigoIdentificador = codigoIdentificador;
         this.nombrePrenda = nombrePrenda;
         this.marca = marca;
@@ -22,7 +24,7 @@ public abstract class Prenda implements Icalculable {
         this.talla = talla;
         this.precioBase = precioBase;
         this.fechaIngreso = fechaIngreso;
-        Estado = estado;
+        this.estado = estado;
     }
 
     public String getCodigoIdentificador() {
@@ -81,12 +83,37 @@ public abstract class Prenda implements Icalculable {
         this.fechaIngreso = fechaIngreso;
     }
 
-    public Boolean getEstado() {
-        return Estado;
+    public String getEstado() {
+        return estado;
     }
 
-    public void setEstado(Boolean estado) {
-        Estado = estado;
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public Proveedor getProveedor() {
+        return proveedor;
+    }
+
+    public void setProveedor(Proveedor proveedor) {
+        this.proveedor = proveedor;
+    }
+
+    public String getEmpresaProveedor() {
+        return proveedor == null ? "" : proveedor.getEmpresa();
+    }
+
+    public double getPrecioVenta() {
+        return calculaPrecioVenta();
+    }
+
+    public double getRecargo() {
+        return calcularRecargo();
+    }
+
+    @Override
+    public double calcularRecargo() {
+        return calculaPrecioVenta() - precioBase;
     }
 
     @Override
@@ -97,11 +124,11 @@ public abstract class Prenda implements Icalculable {
                 ", marca='" + marca + '\'' +
                 ", color='" + color + '\'' +
                 ", talla='" + talla + '\'' +
-                ", precioBase=" + precioBase +
-                ", fechaIngreso=" + fechaIngreso +
-                ", Estado=" + Estado +
+                ", precioBase='" + precioBase + '\'' +
+                ", fechaIngreso='" + fechaIngreso + '\'' +
+                ", estado='" + estado + '\'' +
                 '}';
     }
 
-    public abstract String getTipo ();
+    public abstract String getTipo();
 }
