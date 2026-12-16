@@ -1,3 +1,4 @@
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -5,62 +6,66 @@
 <BorderPane prefHeight="750.0" prefWidth="1150.0"
             xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="cl.duoc.vertex.controller.PrendaController">
+            fx:controller="cl.duoc.vertex.controller.PrendaController"
+>
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="15">
+        <HBox alignment="CENTER_LEFT" spacing="15"
+              styleClass="barra-oscura">
             <padding>
                 <Insets top="20" right="25" bottom="20" left="25"/>
             </padding>
-            <Label text="V"/>
+            <Label text="V"
+                   styleClass="logo-vertex"/>
             <VBox spacing="3">
-                <Label text="VERTEX"/>
-                <Label text="SISTEMA DE INVENTARIO"/>
+                <Label text="VERTEX"
+                       styleClass="titulo-vertex"/>
+                <Label text="SISTEMA DE INVENTARIO"
+                       styleClass="subtitulo-vertex"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label text="GESTIÓN DE PRODUCTOS"/>
+            <Label text="GESTIÓN DE PRODUCTOS"
+                   styleClass="texto-barra"/>
         </HBox>
     </top>
 
     <left>
-        <VBox prefWidth="180" spacing="15">
+        <VBox prefWidth="180" spacing="15"
+              styleClass="menu-lateral">
             <padding>
                 <Insets top="25" right="15" bottom="20" left="15"/>
             </padding>
-            <Label text="MENÚ"/>
+            <Label text="MENÚ"
+                   styleClass="texto-menu"/>
             <Button text="Inventario" maxWidth="Infinity"/>
-            <Label text="VERTEX STREETWEAR"/>
+            <Label text="VERTEX STREETWEAR"
+                   styleClass="texto-menu-secundario"/>
         </VBox>
     </left>
 
     <center>
         <ScrollPane fitToWidth="true">
             <content>
-                <VBox spacing="20">
+                <VBox spacing="20"
+                      styleClass="fondo-principal">
                     <padding>
                         <Insets top="25" right="25" bottom="25" left="25"/>
                     </padding>
 
                     <VBox spacing="5">
-                        <Label text="Panel de inventario"/>
+                        <Label text="Panel de inventario"
+                               styleClass="titulo-panel"/>
                         <Label text="Administra tus prendas y controla el inventario."/>
                     </VBox>
 
-                    <VBox spacing="8">
-                        <padding>
-                            <Insets top="15" right="15" bottom="15" left="15"/>
-                        </padding>
-                        <Label text="TOTAL DE PRODUCTOS"/>
-                        <Label fx:id="labelTotalPrendas" text="0"/>
-                        <Label fx:id="labelCantidadPrendas" text="0"/>
-                    </VBox>
-
-                    <VBox spacing="15">
+                    <VBox spacing="15"
+                          styleClass="tarjeta-contenido">
                         <padding>
                             <Insets top="20" right="20" bottom="20" left="20"/>
                         </padding>
 
-                        <Label fx:id="labelTitulo" text="REGISTRO DE PRODUCTOS"/>
+                        <Label fx:id="labelTitulo" text="REGISTRO DE PRODUCTOS"
+                               styleClass="titulo-seccion"/>
 
                         <GridPane hgap="15" vgap="10">
                             <columnConstraints>
@@ -77,7 +82,7 @@
                                    GridPane.rowIndex="0" GridPane.columnIndex="2"/>
 
                             <TextField fx:id="textFieldCodigo"
-                                       promptText="ROP-0001"
+                                       promptText="Se asigna automáticamente" editable="false"
                                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                             <TextField fx:id="textFieldNombre"
                                        promptText="Nombre"
@@ -137,7 +142,8 @@
                         </GridPane>
 
                         <Separator/>
-                        <Label text="CARACTERÍSTICAS ESPECÍFICAS"/>
+                        <Label text="CARACTERÍSTICAS ESPECÍFICAS"
+                               styleClass="subtitulo-seccion"/>
 
                         <VBox fx:id="vboxPolera" spacing="10">
                             <Label text="CARACTERÍSTICAS DE POLERA"/>
@@ -203,26 +209,31 @@
                         <HBox spacing="10">
                             <Button fx:id="buttonRegistrar"
                                     text="Registrar producto"
-                                    onAction="#registrarPrenda"/>
+                                    onAction="#registrarPrenda"
+                                    styleClass="boton-registrar"/>
                             <Button fx:id="buttonModificar"
                                     text="Modificar producto"
-                                    onAction="#modificarPrenda"/>
+                                    onAction="#modificarPrenda"
+                                    styleClass="boton-modificar"/>
                             <Button fx:id="buttonEliminar"
                                     text="Eliminar producto"
-                                    onAction="#eliminarPrenda"/>
+                                    onAction="#eliminarPrenda"
+                                    styleClass="boton-eliminar"/>
                             <Button fx:id="buttonLimpiar"
                                     text="Limpiar"
                                     onAction="#limpiar"/>
                         </HBox>
                     </VBox>
 
-                    <VBox spacing="15">
+                    <VBox spacing="15"
+                          styleClass="tarjeta-contenido">
                         <padding>
                             <Insets top="20" right="20" bottom="20" left="20"/>
                         </padding>
 
                         <Label fx:id="labelListadoPrendas"
-                               text="INVENTARIO GENERAL"/>
+                               text="INVENTARIO GENERAL"
+                               styleClass="titulo-tabla"/>
 
                         <HBox spacing="10">
                             <Label fx:id="labelBuscarCodigo" text="Buscar código"/>
@@ -274,12 +285,14 @@
     </center>
 
     <bottom>
-        <HBox alignment="CENTER_LEFT">
+        <HBox alignment="CENTER_LEFT"
+              styleClass="barra-oscura">
             <padding>
                 <Insets top="12" right="20" bottom="12" left="20"/>
             </padding>
             <Label fx:id="labelMensaje"
-                   text="Sistema VERTEX activo"/>
+                   text="Sistema VERTEX activo"
+                   styleClass="texto-pie"/>
         </HBox>
     </bottom>
 
