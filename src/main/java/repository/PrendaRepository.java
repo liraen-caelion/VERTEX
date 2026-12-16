@@ -32,7 +32,7 @@ public class PrendaRepository {
             prenda.asignarCodigo(codigo);
 
             String sql = """
-                         INSERT INTO prenda(codigo, nombrePrenda, marca, color, talla, precioBase,
+                         INSERT INTO prenda(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase,
                                             fechaIngreso, estado, tipo, rut,
                                             tipoManga, material, tipoCorte, tipoCintura, tipoLargo,
                                             diseno, tipoBolsillo, impermeable)
@@ -76,11 +76,11 @@ public class PrendaRepository {
 
             String sql = """
                          UPDATE prenda
-                         SET nombre=?, marca=?, color=?, talla=?, precio_base=?,
-                             fecha_ingreso=?, estado=?, tipo=?, rut_proveedor=?,
-                             manga=?, material=?, corte=?, cintura=?, largo=?,
-                             diseno=?, bolsillo=?, cierre=?, impermeable=?
-                         WHERE codigo=?
+                         SET nombre=?, marca=?, color=?, talla=?, precioBase=?,
+                             fechaIngreso=?, estado=?, tipo=?, rut=?,
+                             tipoManga=?, material=?, tipoCorte=?, tipoCintura=?, tipoLargo=?,
+                             diseno=?, tipoBolsillo=?, impermeable=?
+                         WHERE codigoIdentificador=?
                          """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1, prenda.getNombre());
@@ -118,7 +118,7 @@ public class PrendaRepository {
             coneLocal = new Conexion().getCone();
             String sql = """
                          DELETE FROM prenda
-                         WHERE codigo=?
+                         WHERE codigoIdentificador=?
                          """;
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1, codigo);
@@ -162,7 +162,7 @@ public class PrendaRepository {
         Prenda prenda = null;
         try {
             coneLocal = new Conexion().getCone();
-            String sql = "SELECT * FROM prenda WHERE codigo=?";
+            String sql = "SELECT * FROM prenda WHERE codigoIdentificador=?";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1, codigo);
             ResultSet rs = ps.executeQuery();
@@ -226,21 +226,21 @@ public class PrendaRepository {
         p.setMarca(rs.getString("marca"));
         p.setColor(rs.getString("color"));
         p.setTalla(rs.getString("talla"));
-        p.setPrecioBase(rs.getBigDecimal("precio_base"));
-        p.setFechaIngreso(rs.getDate("fecha_ingreso").toLocalDate());
+        p.setPrecioBase(rs.getBigDecimal("precioBase"));
+        p.setFechaIngreso(rs.getDate("fechaIngreso").toLocalDate());
         p.setEstado(Estado.valueOf(rs.getString("estado")));
         p.setTipo(TipoPrenda.valueOf(rs.getString("tipo")));
 
-        p.getProveedor().setRut(rs.getString("rut_proveedor"));
+        p.getProveedor().setRut(rs.getString("rut"));
 
         switch (p.getTipo()) {
             case Polera -> {
-                p.setManga(rs.getString("manga"));
+                p.setManga(rs.getString("tipoManga"));
                 p.setMaterial(rs.getString("material"));
             }
             case Pantalón -> {
-                p.setCorte(rs.getString("corte"));
-                p.setCintura(rs.getString("cintura"));
+                p.setCorte(rs.getString("tipoCorte"));
+                p.setCintura(rs.getString("tipoCintura"));
             }
             case Short -> {
                 p.setCorte(rs.getString("corte"));
@@ -248,7 +248,7 @@ public class PrendaRepository {
             }
             case Polerón -> {
                 p.setDiseno(rs.getString("diseno"));
-                p.setBolsillo(rs.getString("bolsillo"));
+                p.setBolsillo(rs.getString("tipoBolsillo"));
             }
             case Chaqueta -> {
                 p.setCierre(rs.getString("cierre"));
