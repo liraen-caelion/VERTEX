@@ -1,15 +1,15 @@
-package model;
+package cl.duoc.vertex.model;
 
 import java.util.Date;
 
-public class Pantalon extends Prenda{
+public class Pantalon extends Prenda {
     private String tipoCorte;
     private String tipoCintura;
 
     public Pantalon() {
     }
 
-    public Pantalon(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, Boolean estado, String tipoCorte, String tipoCintura) {
+    public Pantalon(String codigoIdentificador, String nombrePrenda, String marca, String color, String talla, Double precioBase, Date fechaIngreso, String estado, String tipoCorte, String tipoCintura) {
         super(codigoIdentificador, nombrePrenda, marca, color, talla, precioBase, fechaIngreso, estado);
         this.tipoCorte = tipoCorte;
         this.tipoCintura = tipoCintura;
@@ -43,7 +43,6 @@ public class Pantalon extends Prenda{
     public String getTipo() {
         return "PANTALON";
     }
-
 
     @Override
     public double calculaPrecioVenta() {
