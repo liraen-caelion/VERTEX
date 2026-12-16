@@ -1,6 +1,5 @@
 package cl.duoc.vertex.controller;
 
-import cl.duoc.vertex.exception.ReglaNegocioException;
 import cl.duoc.vertex.model.Chaqueta;
 import cl.duoc.vertex.model.Pantalon;
 import cl.duoc.vertex.model.Polera;
@@ -8,10 +7,8 @@ import cl.duoc.vertex.model.Poleron;
 import cl.duoc.vertex.model.Prenda;
 import cl.duoc.vertex.model.Proveedor;
 import cl.duoc.vertex.model.ShortPrenda;
-import cl.duoc.vertex.model.enums.Estado;
-import cl.duoc.vertex.model.enums.Talla;
 import cl.duoc.vertex.repository.PrendaRepository;
-import cl.duoc.vertex.repository.ProveedorRepository;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -23,7 +20,11 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 import java.text.NumberFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class PrendaController {
@@ -57,10 +58,10 @@ public class PrendaController {
     @FXML private TextField textFieldNombre;
     @FXML private TextField textFieldMarca;
     @FXML private TextField textFieldColor;
-    @FXML private ComboBox<Talla> comboBoxTalla;
+    @FXML private ComboBox<String> comboBoxTalla;
     @FXML private TextField textFieldPrecioBase;
     @FXML private DatePicker datePickerFechaIngreso;
-    @FXML private ComboBox<Estado> comboBoxEstado;
+    @FXML private ComboBox<String> comboBoxEstado;
     @FXML private ComboBox<Proveedor> comboBoxProveedor;
     @FXML private Button buttonNuevoProveedor;
     @FXML private ComboBox<String> comboBoxTipo;
@@ -91,50 +92,53 @@ public class PrendaController {
     @FXML private TableColumn<Prenda,String> tableColumnNombre;
     @FXML private TableColumn<Prenda,String> tableColumnMarca;
     @FXML private TableColumn<Prenda,String> tableColumnColor;
-    @FXML private TableColumn<Prenda,Talla> tableColumnTalla;
+    @FXML private TableColumn<Prenda,String> tableColumnTalla;
     @FXML private TableColumn<Prenda,String> tableColumnTipo;
     @FXML private TableColumn<Prenda,String> tableColumnDetalle;
     @FXML private TableColumn<Prenda,Double> tableColumnPrecioBase;
     @FXML private TableColumn<Prenda,Double> tableColumnRecargo;
     @FXML private TableColumn<Prenda,Double> tableColumnPrecioVenta;
-    @FXML private TableColumn<Prenda,LocalDate> tableColumnFechaIngreso;
-    @FXML private TableColumn<Prenda,Estado> tableColumnEstado;
+    @FXML private TableColumn<Prenda,Date> tableColumnFechaIngreso;
+    @FXML private TableColumn<Prenda,String> tableColumnEstado;
     @FXML private TableColumn<Prenda,String> tableColumnProveedor;
 
     private static final NumberFormat FORMATO_PESOS = NumberFormat.getCurrencyInstance(Locale.of("es", "CL"));
+    private static final String DISPONIBLE = "Disponible";
+    private static final String RESERVADO = "Reservado";
+    private static final String VENDIDO = "Vendido";
 
     @FXML
     public void initialize(){
         cargarTabla();
-        comboBoxTalla.getItems().addAll(Talla.values());
-        comboBoxEstado.getItems().addAll(Estado.values());
-        comboBoxProveedor.getItems().addAll(new ProveedorRepository().obtenerProveedores());
-        comboBoxTipo.getItems().addAll(Polera.TIPO, Pantalon.TIPO, ShortPrenda.TIPO, Poleron.TIPO, Chaqueta.TIPO);
-        comboBoxTipoManga.getItems().addAll(Polera.MANGAS);
-        comboBoxMaterial.getItems().addAll(Polera.MATERIALES);
-        comboBoxCortePantalon.getItems().addAll(Pantalon.CORTES);
-        comboBoxCintura.getItems().addAll(Pantalon.CINTURAS);
-        comboBoxCorteShort.getItems().addAll(ShortPrenda.CORTES);
-        comboBoxLargo.getItems().addAll(ShortPrenda.LARGOS);
-        comboBoxDiseno.getItems().addAll(Poleron.DISENOS);
-        comboBoxBolsillo.getItems().addAll(Poleron.BOLSILLOS);
-        comboBoxCierre.getItems().addAll(Chaqueta.CIERRES);
-        comboBoxCaracteristica.getItems().addAll(Chaqueta.CARACTERISTICAS);
+        comboBoxTalla.getItems().addAll("XS", "S", "M", "L", "XL", "XXL");
+        comboBoxEstado.getItems().addAll(DISPONIBLE, RESERVADO, VENDIDO);
+        cargarProveedores();
+        comboBoxTipo.getItems().addAll("POLERA", "PANTALON", "SHORT", "POLERON", "CHAQUETA");
+        comboBoxTipoManga.getItems().addAll("Corta", "Larga", "Sin mangas");
+        comboBoxMaterial.getItems().addAll("Algodón", "Poliéster", "Lino", "Mixto");
+        comboBoxCortePantalon.getItems().addAll("Skinny", "Slim", "Recto", "Wide leg");
+        comboBoxCintura.getItems().addAll("Baja", "Media", "Alta");
+        comboBoxCorteShort.getItems().addAll("Deportivo", "Casual", "Cargo");
+        comboBoxLargo.getItems().addAll("Corto", "Medio", "Largo");
+        comboBoxDiseno.getItems().addAll("Liso", "Estampado", "Bordado");
+        comboBoxBolsillo.getItems().addAll("Canguro", "Laterales", "Sin bolsillos");
+        comboBoxCierre.getItems().addAll("Cremallera", "Botones", "Broches");
+        comboBoxCaracteristica.getItems().addAll("Impermeable", "No impermeable");
         datePickerFechaIngreso.setValue(LocalDate.now());
-        comboBoxEstado.setValue(Estado.DISPONIBLE);
+        comboBoxEstado.setValue(DISPONIBLE);
         ocultarPaneles();
         comboBoxTipo.setOnAction(event -> {
             String tipo = comboBoxTipo.getValue();
             ocultarPaneles();
-            if (Polera.TIPO.equals(tipo)) {
+            if ("POLERA".equals(tipo)) {
                 mostrarPanel(vboxPolera);
-            } else if (Pantalon.TIPO.equals(tipo)) {
+            } else if ("PANTALON".equals(tipo)) {
                 mostrarPanel(vboxPantalon);
-            } else if (ShortPrenda.TIPO.equals(tipo)) {
+            } else if ("SHORT".equals(tipo)) {
                 mostrarPanel(vboxShort);
-            } else if (Poleron.TIPO.equals(tipo)) {
+            } else if ("POLERON".equals(tipo)) {
                 mostrarPanel(vboxPoleron);
-            } else if (Chaqueta.TIPO.equals(tipo)) {
+            } else if ("CHAQUETA".equals(tipo)) {
                 mostrarPanel(vboxChaqueta);
             }
         });
@@ -146,10 +150,12 @@ public class PrendaController {
                 if (empty || prenda == null) {
                     return;
                 }
-                switch (prenda.getEstado()) {
-                    case DISPONIBLE -> getStyleClass().add("fila-disponible");
-                    case RESERVADO -> getStyleClass().add("fila-reservado");
-                    case VENDIDO -> getStyleClass().add("fila-vendido");
+                if (DISPONIBLE.equals(prenda.getEstado())) {
+                    getStyleClass().add("fila-disponible");
+                } else if (RESERVADO.equals(prenda.getEstado())) {
+                    getStyleClass().add("fila-reservado");
+                } else if (VENDIDO.equals(prenda.getEstado())) {
+                    getStyleClass().add("fila-vendido");
                 }
             }
         });
@@ -162,26 +168,38 @@ public class PrendaController {
 
     public void cargarTabla(){
         try {
-            tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
-            tableColumnNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+            tableColumnCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoIdentificador"));
+            tableColumnNombre.setCellValueFactory(new PropertyValueFactory<>("nombrePrenda"));
             tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
             tableColumnColor.setCellValueFactory(new PropertyValueFactory<>("color"));
             tableColumnTalla.setCellValueFactory(new PropertyValueFactory<>("talla"));
             tableColumnTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-            tableColumnDetalle.setCellValueFactory(new PropertyValueFactory<>("detalle"));
+            tableColumnDetalle.setCellValueFactory(celda -> new SimpleStringProperty(obtenerDetalle(celda.getValue())));
             tableColumnPrecioBase.setCellValueFactory(new PropertyValueFactory<>("precioBase"));
             tableColumnRecargo.setCellValueFactory(new PropertyValueFactory<>("recargo"));
             tableColumnPrecioVenta.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
             tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
-            tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+            tableColumnEstado.setCellValueFactory(celda -> {
+                return new SimpleStringProperty(celda.getValue().getEstado());
+            });
             tableColumnProveedor.setCellValueFactory(new PropertyValueFactory<>("empresaProveedor"));
             formatoPesos(tableColumnPrecioBase);
             formatoPesos(tableColumnRecargo);
             formatoPesos(tableColumnPrecioVenta);
+            formatoFecha(tableColumnFechaIngreso);
             ObservableList<Prenda> data = FXCollections.observableArrayList(new PrendaRepository().obtenerPrendas());
             tableViewPrendas.setItems(data);
             labelCantidadPrendas.setText(String.valueOf(data.size()));
+            labelTotalPrendas.setText(String.valueOf(data.size()));
         }catch (Exception ex){
+            mostrarMensaje( ex.getMessage() );
+        }
+    }
+
+    private void cargarProveedores(){
+        try {
+            comboBoxProveedor.getItems().setAll(new PrendaRepository().obtenerProveedores());
+        } catch (Exception ex){
             mostrarMensaje( ex.getMessage() );
         }
     }
@@ -194,6 +212,32 @@ public class PrendaController {
                 setText(empty || valor == null ? null : FORMATO_PESOS.format(valor));
             }
         });
+    }
+
+    private void formatoFecha(TableColumn<Prenda,Date> columna){
+        columna.setCellFactory(col -> new TableCell<Prenda,Date>() {
+            @Override
+            protected void updateItem(Date valor, boolean empty) {
+                super.updateItem(valor, empty);
+                setText(empty || valor == null ? null : new SimpleDateFormat("dd-MM-yyyy").format(valor));
+            }
+        });
+    }
+
+    private String obtenerDetalle(Prenda p){
+        List<String> datos = List.of();
+        if (p instanceof Polera pl) {
+            datos = List.of(pl.getTipoManga(), pl.getMaterial());
+        } else if (p instanceof Pantalon pa) {
+            datos = List.of(pa.getTipoCorte(), "cintura " + pa.getTipoCintura());
+        } else if (p instanceof ShortPrenda sh) {
+            datos = List.of(sh.getTipoCorte(), sh.getLargo());
+        } else if (p instanceof Poleron po) {
+            datos = List.of(po.getTipoDiseno(), po.getTipoBolsillo());
+        } else if (p instanceof Chaqueta ch) {
+            datos = List.of(ch.getTipoCierre(), ch.getCaracteristica());
+        }
+        return String.join(", ", datos);
     }
 
     private void ocultarPaneles(){
@@ -232,7 +276,7 @@ public class PrendaController {
         comboBoxTalla.getSelectionModel().clearSelection();
         textFieldPrecioBase.clear();
         datePickerFechaIngreso.setValue(LocalDate.now());
-        comboBoxEstado.setValue(Estado.DISPONIBLE);
+        comboBoxEstado.setValue(DISPONIBLE);
         comboBoxProveedor.getSelectionModel().clearSelection();
 
         comboBoxTipo.getSelectionModel().clearSelection();
@@ -254,35 +298,38 @@ public class PrendaController {
     }
 
     private void cargarFormulario(Prenda p){
-        textFieldCodigo.setText( p.getCodigo() );
-        textFieldNombre.setText( p.getNombre() );
+        textFieldCodigo.setText( p.getCodigoIdentificador() );
+        textFieldNombre.setText( p.getNombrePrenda() );
         textFieldMarca.setText( p.getMarca() );
         textFieldColor.setText( p.getColor() );
         comboBoxTalla.setValue( p.getTalla() );
-        textFieldPrecioBase.setText( (int) p.getPrecioBase()+"" );
-        datePickerFechaIngreso.setValue( p.getFechaIngreso() );
-        comboBoxEstado.setValue( p.getEstado() );
-        comboBoxProveedor.setValue( p.getProveedor() );
+        textFieldPrecioBase.setText( String.valueOf(p.getPrecioBase().intValue()) );
+        datePickerFechaIngreso.setValue( p.getFechaIngreso().toInstant().atZone(ZoneId.systemDefault()).toLocalDate() );
+        comboBoxEstado.setValue(p.getEstado());
+        comboBoxProveedor.getItems().stream()
+                .filter(pr -> pr.getRut().equals(p.getProveedor().getRut()))
+                .findFirst()
+                .ifPresent(comboBoxProveedor::setValue);
         if(p instanceof Polera pl){
-            comboBoxTipo.setValue(Polera.TIPO);
+            comboBoxTipo.setValue("POLERA");
             comboBoxTipoManga.setValue( pl.getTipoManga() );
             comboBoxMaterial.setValue( pl.getMaterial() );
         }else if(p instanceof Pantalon pa){
-            comboBoxTipo.setValue(Pantalon.TIPO);
+            comboBoxTipo.setValue("PANTALON");
             comboBoxCortePantalon.setValue( pa.getTipoCorte() );
             comboBoxCintura.setValue( pa.getTipoCintura() );
         }else if(p instanceof ShortPrenda sh){
-            comboBoxTipo.setValue(ShortPrenda.TIPO);
+            comboBoxTipo.setValue("SHORT");
             comboBoxCorteShort.setValue( sh.getTipoCorte() );
             comboBoxLargo.setValue( sh.getLargo() );
         }else if(p instanceof Poleron po){
-            comboBoxTipo.setValue(Poleron.TIPO);
+            comboBoxTipo.setValue("POLERON");
             comboBoxDiseno.setValue( po.getTipoDiseno() );
             comboBoxBolsillo.setValue( po.getTipoBolsillo() );
         }else if(p instanceof Chaqueta ch){
-            comboBoxTipo.setValue(Chaqueta.TIPO);
+            comboBoxTipo.setValue("CHAQUETA");
             comboBoxCierre.setValue( ch.getTipoCierre() );
-            comboBoxCaracteristica.setValue( ch.isImpermeable() ? Chaqueta.IMPERMEABLE : Chaqueta.NO_IMPERMEABLE );
+            comboBoxCaracteristica.setValue( ch.getCaracteristica() );
         }
     }
 
@@ -295,10 +342,10 @@ public class PrendaController {
         String nombre = textFieldNombre.getText().trim();
         String marca = textFieldMarca.getText().trim();
         String color = textFieldColor.getText().trim();
-        Talla talla = comboBoxTalla.getValue();
-        int precioBase = Integer.parseInt(textFieldPrecioBase.getText().trim());
-        LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
-        Estado estado = comboBoxEstado.getValue();
+        String talla = comboBoxTalla.getValue();
+        double precioBase = Integer.parseInt(textFieldPrecioBase.getText().trim());
+        Date fechaIngreso = Date.from(datePickerFechaIngreso.getValue().atStartOfDay(ZoneId.systemDefault()).toInstant());
+        String estado = comboBoxEstado.getValue();
         Proveedor proveedor = comboBoxProveedor.getValue();
 
         String tipo = comboBoxTipo.getValue();
@@ -307,40 +354,43 @@ public class PrendaController {
             return null;
         }
 
-        if (tipo.equals(Polera.TIPO)) {
+        Prenda prenda;
+        if (tipo.equals("POLERA")) {
             if (comboBoxTipoManga.getValue() == null || comboBoxMaterial.getValue() == null) {
                 labelMensaje.setText("Seleccione el tipo de manga y el material");
                 return null;
             }
-            return new Polera(nombre, marca, color, talla, precioBase, fechaIngreso, estado, proveedor, comboBoxTipoManga.getValue(), comboBoxMaterial.getValue());
-        } else if (tipo.equals(Pantalon.TIPO)) {
+            prenda = new Polera(null, nombre, marca, color, talla, precioBase, fechaIngreso, estado, comboBoxTipoManga.getValue(), comboBoxMaterial.getValue());
+        } else if (tipo.equals("PANTALON")) {
             if (comboBoxCortePantalon.getValue() == null || comboBoxCintura.getValue() == null) {
                 labelMensaje.setText("Seleccione el tipo de corte y el tipo de cintura");
                 return null;
             }
-            return new Pantalon(nombre, marca, color, talla, precioBase, fechaIngreso, estado, proveedor, comboBoxCortePantalon.getValue(), comboBoxCintura.getValue());
-        } else if (tipo.equals(ShortPrenda.TIPO)) {
+            prenda = new Pantalon(null, nombre, marca, color, talla, precioBase, fechaIngreso, estado, comboBoxCortePantalon.getValue(), comboBoxCintura.getValue());
+        } else if (tipo.equals("SHORT")) {
             if (comboBoxCorteShort.getValue() == null || comboBoxLargo.getValue() == null) {
                 labelMensaje.setText("Seleccione el tipo de corte y el largo");
                 return null;
             }
-            return new ShortPrenda(nombre, marca, color, talla, precioBase, fechaIngreso, estado, proveedor, comboBoxCorteShort.getValue(), comboBoxLargo.getValue());
-        } else if (tipo.equals(Poleron.TIPO)) {
+            prenda = new ShortPrenda(null, nombre, marca, color, talla, precioBase, fechaIngreso, estado, comboBoxCorteShort.getValue(), comboBoxLargo.getValue());
+        } else if (tipo.equals("POLERON")) {
             if (comboBoxDiseno.getValue() == null || comboBoxBolsillo.getValue() == null) {
                 labelMensaje.setText("Seleccione el tipo de diseño y el tipo de bolsillo");
                 return null;
             }
-            return new Poleron(nombre, marca, color, talla, precioBase, fechaIngreso, estado, proveedor, comboBoxDiseno.getValue(), comboBoxBolsillo.getValue());
-        } else if (tipo.equals(Chaqueta.TIPO)) {
+            prenda = new Poleron(null, nombre, marca, color, talla, precioBase, fechaIngreso, estado, comboBoxDiseno.getValue(), comboBoxBolsillo.getValue());
+        } else if (tipo.equals("CHAQUETA")) {
             if (comboBoxCierre.getValue() == null || comboBoxCaracteristica.getValue() == null) {
                 labelMensaje.setText("Seleccione el tipo de cierre y la característica");
                 return null;
             }
-            boolean impermeable = comboBoxCaracteristica.getValue().equals(Chaqueta.IMPERMEABLE);
-            return new Chaqueta(nombre, marca, color, talla, precioBase, fechaIngreso, estado, proveedor, comboBoxCierre.getValue(), impermeable);
+            prenda = new Chaqueta(null, nombre, marca, color, talla, precioBase, fechaIngreso, estado, comboBoxCierre.getValue(), comboBoxCaracteristica.getValue());
+        } else {
+            labelMensaje.setText("Tipo de prenda no válido");
+            return null;
         }
-        labelMensaje.setText("Tipo de prenda no válido");
-        return null;
+        prenda.setProveedor(proveedor);
+        return prenda;
     }
 
     @FXML protected void registrarPrenda() {
@@ -359,7 +409,7 @@ public class PrendaController {
             }
         } catch (NumberFormatException e) {
             labelMensaje.setText("Ingrese valores numéricos válidos");
-        } catch (ReglaNegocioException ex) {
+        } catch (IllegalArgumentException ex) {
             labelMensaje.setText(ex.getMessage());
             mostrarMensaje(ex.getMessage());
         } catch (Exception ex){
@@ -378,7 +428,7 @@ public class PrendaController {
             if (prenda == null) {
                 return;
             }
-            prenda.asignarCodigo(textFieldCodigo.getText());
+            prenda.setCodigoIdentificador(textFieldCodigo.getText());
             boolean resp = new PrendaRepository().modificarPrenda(prenda);
             if(resp){
                 mostrarMensaje("PRENDA MODIFICADA");
@@ -389,7 +439,7 @@ public class PrendaController {
             }
         } catch (NumberFormatException e) {
             labelMensaje.setText("Ingrese valores numéricos válidos");
-        } catch (ReglaNegocioException ex) {
+        } catch (IllegalArgumentException ex) {
             labelMensaje.setText(ex.getMessage());
             mostrarMensaje(ex.getMessage());
         } catch (Exception ex){
@@ -476,8 +526,8 @@ public class PrendaController {
         Button botonGuardar = (Button) dialogo.getDialogPane().lookupButton(guardar);
         botonGuardar.addEventFilter(ActionEvent.ACTION, evento -> {
             try {
-                Proveedor proveedor = new Proveedor(rut.getText(), nombre.getText(), telefono.getText(), empresa.getText());
-                new ProveedorRepository().agregarProveedor(proveedor);
+                Proveedor proveedor = new Proveedor(rut.getText().trim(), nombre.getText().trim(), telefono.getText().trim(), empresa.getText().trim());
+                new PrendaRepository().agregarProveedor(proveedor);
                 creado[0] = proveedor;
             } catch (Exception ex) {
                 error.setText(ex.getMessage());
@@ -487,11 +537,10 @@ public class PrendaController {
         dialogo.setResultConverter(boton -> boton == guardar ? creado[0] : null);
 
         dialogo.showAndWait().ifPresent(proveedor -> {
-            comboBoxProveedor.getItems().setAll(new ProveedorRepository().obtenerProveedores());
+            cargarProveedores();
             comboBoxProveedor.setValue(proveedor);
             labelMensaje.setText("Proveedor " + proveedor.getEmpresa() + " registrado");
         });
     }
 
 }
-
