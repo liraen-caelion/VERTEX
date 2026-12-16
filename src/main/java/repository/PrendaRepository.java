@@ -26,14 +26,11 @@ public class PrendaRepository {
         try {
             coneLocal = new Conexion().getCone();
 
-            // 1) Validar reglas de negocio ANTES de insertar
             validarReglas(prenda, null);
 
-            // 2) Generar código correlativo ROP-0001
             String codigo = generarCodigo();
             prenda.asignarCodigo(codigo);
 
-            // 3) Insertar
             String sql = """
                          INSERT INTO prenda(codigo, nombre, marca, color, talla, precio_base,
                                             fecha_ingreso, estado, tipo, rut_proveedor,
@@ -53,7 +50,6 @@ public class PrendaRepository {
             ps.setString(9, prenda.getTipo().name());
             ps.setString(10, prenda.getProveedor().getRut());
 
-            // Campos propios por tipo: se setean null los que no corresponden
             setCamposEspecificos(ps, prenda, 11, 12, 13, 14, 15, 16, 17, 18, 19);
 
             int i = ps.executeUpdate();
@@ -62,7 +58,7 @@ public class PrendaRepository {
             }
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
-            throw ex; // relanza para que la capa superior se entere
+            throw ex; 
         } finally {
             if (coneLocal != null) {
                 coneLocal.close();
@@ -76,7 +72,6 @@ public class PrendaRepository {
         try {
             coneLocal = new Conexion().getCone();
 
-            // Validar reglas excluyendo la propia prenda
             validarReglas(prenda, prenda.getCodigo());
 
             String sql = """
@@ -185,19 +180,11 @@ public class PrendaRepository {
         return prenda;
     }
 
-    // ======================= Helpers =======================
-
-    /**
-     * Setea los 9 campos específicos de tipo (manga, material, corte, cintura,
-     * largo, diseno, bolsillo, cierre, impermeable). Los que no aplican al tipo
-     * se envían como NULL.
-     */
     private void setCamposEspecificos(PreparedStatement ps, Prenda p,
                                       int mangaIdx, int materialIdx, int corteIdx,
                                       int cinturaIdx, int largoIdx, int disenoIdx,
                                       int bolsilloIdx, int cierreIdx, int impermeableIdx)
             throws SQLException {
-        // Por defecto todos null
         ps.setNull(mangaIdx, Types.VARCHAR);
         ps.setNull(materialIdx, Types.VARCHAR);
         ps.setNull(corteIdx, Types.VARCHAR);
@@ -244,10 +231,8 @@ public class PrendaRepository {
         p.setEstado(Estado.valueOf(rs.getString("estado")));
         p.setTipo(TipoPrenda.valueOf(rs.getString("tipo")));
 
-        // Proveedor: se carga por RUT (puede hacerse con JOIN o con repo aparte)
         p.getProveedor().setRut(rs.getString("rut_proveedor"));
 
-        // Datos específicos por tipo (solo se leen los que aplican, los demás vienen null)
         switch (p.getTipo()) {
             case Polera -> {
                 p.setManga(rs.getString("manga"));
@@ -273,10 +258,8 @@ public class PrendaRepository {
         return p;
     }
 
-    // ======================= Generación de código =======================
 
     private String generarCodigo() throws SQLException {
-        // Toma el correlativo máximo actual (ROP-####) y suma 1
         String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING(codigo,5) AS UNSIGNED)),0) FROM prenda";
         int ultimo;
         try (PreparedStatement ps = coneLocal.prepareStatement(sql);
@@ -290,7 +273,6 @@ public class PrendaRepository {
         return String.format("ROP-%04d", ultimo + 1);
     }
 
-    // ======================= Reglas de negocio =======================
 
     private void validarReglas(Prenda prenda, String codigoExcluido) throws SQLException {
         if (prenda.getEstado() != Estado.VENDIDO
