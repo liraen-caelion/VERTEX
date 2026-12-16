@@ -6,7 +6,8 @@
 <BorderPane prefHeight="750.0" prefWidth="1150.0"
             xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="controller.PrendaController">
+            fx:controller="cl.duoc.vertex.controller.PrendaController"
+            stylesheets="@vertex.css">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="15"
@@ -92,7 +93,8 @@
                                    GridPane.rowIndex="0" GridPane.columnIndex="2"/>
 
                             <TextField fx:id="textFieldCodigo"
-                                       promptText="ROP-0001"
+                                       promptText="Se asigna automáticamente"
+                                       editable="false"
                                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                             <TextField fx:id="textFieldNombre"
                                        promptText="Nombre"
@@ -129,11 +131,15 @@
                             <DatePicker fx:id="datePickerFechaIngreso"
                                         maxWidth="Infinity"
                                         GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+
+                            <!-- El Controller carga Disponible, Reservado y Vendido -->
                             <ComboBox fx:id="comboBoxEstado"
-                                      promptText="Estado"
+                                      promptText="Seleccione estado"
                                       maxWidth="Infinity"
                                       GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-                            <HBox spacing="5" GridPane.rowIndex="5" GridPane.columnIndex="2">
+
+                            <HBox spacing="5"
+                                  GridPane.rowIndex="5" GridPane.columnIndex="2">
                                 <ComboBox fx:id="comboBoxProveedor"
                                           promptText="Proveedor"
                                           maxWidth="Infinity"
